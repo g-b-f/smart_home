@@ -1,3 +1,4 @@
+"""simple script to serve the web page without any heavier machinery"""
 from pathlib import Path
 import sys
 import os
