@@ -68,10 +68,10 @@ button {
     padding: 10px 60px;
 }
 
-
+/*
 @media (max-width: 600px) {
 
-    /* .container {
+    .container {
         padding: 16px;
         width: 95vw;
     }
@@ -93,5 +93,37 @@ button {
         padding: max(18px, 4vw);
         font-size: max(22px, 5.5vw);
     }
+}
      */
+.preset-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 16px;
+    width: clamp(200px, 90%, 800px);
+    margin-top: 32px;
+}
+
+.preset-square {
+    aspect-ratio: 1 / 1;
+    margin-top: 0;
+    padding: 12px;
+    border: 2px solid #333;
+    border-radius: 12px;
+    font-weight: bold;
+    font-size: 1rem;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    transition: transform 0.1s ease, border-color 0.2s ease;
+}
+
+.preset-square:hover {
+    border-color: white;
+}
+
+.preset-square:active {
+    transform: scale(0.96);
 }

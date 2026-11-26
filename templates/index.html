@@ -21,90 +21,128 @@
             <input type="range" id="colortemp-slider" min="1000" max="6500" value="3750">
         </div>
 
-        <!-- <div class="control-group">
-            <label class="toggle">
-                <input type="checkbox" id="on-toggle">
-                On
-            </label>
-        </div> -->
         <button id="switch-button">Turn On</button>
         <button id="send-button">Send</button>
 
+        <div class="preset-grid" id="preset-grid"></div>
 
         <p id="response-text"></p>
     </div>
 
     <script>
-        var isOn = true;
+        var is_on = true;
 
-        const slider = document.getElementById('my-slider');
-        const sliderDisplay = document.getElementById('slider-display');
-        const colortempSlider = document.getElementById('colortemp-slider');
-        const colortempDisplay = document.getElementById('colortemp-display');
-        const sendButton = document.getElementById('send-button');
-        const switchButton = document.getElementById('switch-button');
-        const responseText = document.getElementById('response-text');
+        const presets_by_name = {
+            Daylight: {
+                brightness: 255,
+                colortemp: 6500,
+                background_color: '#f7f7f7',
+                text_color: '#111',
+                label: 'Daylight<br>100%'
+            },
+            Neutral: {
+                brightness: 200,
+                colortemp: 4000,
+                background_color: '#fff5e6',
+                text_color: '#111',
+                label: 'Neutral<br>78%'
+            },
+            Warm: {
+                brightness: 128,
+                colortemp: 2700,
+                background_color: '#ffcf87',
+                text_color: '#111',
+                label: 'Warm<br>50%'
+            },
+            Bedtime: {
+                brightness: 51,
+                colortemp: 1000,
+                background_color: '#ff6427',
+                text_color: '#111',
+                label: 'Bedtime<br>20%'
+            }
+        };
 
-        if (isOn) {
-            switchButton.innerText = 'Turn Off';
-        } else {
-            switchButton.innerText = 'Turn On';
+        const brightness_slider = document.getElementById('my-slider');
+        const brightness_display = document.getElementById('slider-display');
+        const colortemp_slider = document.getElementById('colortemp-slider');
+        const colortemp_display = document.getElementById('colortemp-display');
+        const send_button = document.getElementById('send-button');
+        const switch_button = document.getElementById('switch-button');
+        const response_text = document.getElementById('response-text');
+        const preset_grid = document.getElementById('preset-grid');
+
+        function update_toggle_label() {
+            switch_button.innerText = is_on ? 'Turn Off' : 'Turn On';
         }
 
-
-        slider.addEventListener('input', function() {
-            sliderDisplay.innerText = slider.value;
-        });
-
-        colortempSlider.addEventListener('input', function() {
-            colortempDisplay.innerText = colortempSlider.value;
-        });
-
-        sendButton.addEventListener('click', function() {
-            const payload = {
-                brightness: Number(slider.value),
-                colortemp: Number(colortempSlider.value)
-            };
-
+        function post_light_command(payload) {
             console.info(`Sending payload: ${JSON.stringify(payload)}`);
 
-            fetch('/set_lights', {
+            return fetch('/set_lights', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload)
             })
             .catch(error => {
                 console.error('Error:', error);
-                responseText.innerText = `Error: ${error}`;
+                response_text.innerText = `Error: ${error}`;
+            });
+        }
+
+        function render_preset_squares() {
+            for (const [preset_name, preset_config] of Object.entries(presets_by_name)) {
+                const button = document.createElement('button');
+                button.className = 'preset-square';
+                button.dataset.preset = preset_name;
+                button.style.backgroundColor = preset_config.background_color;
+                button.style.color = preset_config.text_color;
+                button.innerHTML = preset_config.label;
+
+                button.addEventListener('click', function() {
+                    brightness_slider.value = preset_config.brightness;
+                    brightness_display.innerText = preset_config.brightness;
+                    colortemp_slider.value = preset_config.colortemp;
+                    colortemp_display.innerText = preset_config.colortemp;
+
+                    post_light_command({
+                        brightness: preset_config.brightness,
+                        colortemp: preset_config.colortemp
+                    });
+                });
+
+                preset_grid.appendChild(button);
+            }
+        }
+
+        render_preset_squares();
+        update_toggle_label();
+
+        brightness_slider.addEventListener('input', function() {
+            brightness_display.innerText = brightness_slider.value;
+        });
+
+        colortemp_slider.addEventListener('input', function() {
+            colortemp_display.innerText = colortemp_slider.value;
+        });
+
+        send_button.addEventListener('click', function() {
+            post_light_command({
+                brightness: Number(brightness_slider.value),
+                colortemp: Number(colortemp_slider.value)
             });
         });
 
-    switchButton.addEventListener('click', function() {
-        const payload = {
-            on: !isOn
-        };
-
-        console.info(`Sending toggle action: ${JSON.stringify(payload)}`);
-
-        fetch('/set_lights', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-        })
-        .then(data => {
-            isOn = !isOn;
-            if (isOn) {
-                switchButton.innerText = 'Turn Off';
-            } else {
-                switchButton.innerText = 'Turn On';
-            }
-        })
-        .catch(error => {
-            console.error('Error:', error);
-            responseText.innerText = `Error: ${error}`;
+        switch_button.addEventListener('click', function() {
+            const target_state = !is_on;
+            post_light_command({ on: target_state })
+                .then(response => {
+                    if (response && response.ok) {
+                        is_on = target_state;
+                        update_toggle_label();
+                    }
+                });
         });
-    });
     </script>
-
 </body>
 </html>
