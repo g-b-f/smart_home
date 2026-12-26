@@ -8,3 +8,5 @@ log.txt
 mutable_globals.json
 .coverage
 zigbee_network.db*
+API_key.json
+recordings/*
