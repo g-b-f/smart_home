@@ -186,7 +186,7 @@ async def config() -> tuple[str, int]:
 async def index():
     logger.debug("accessed index via '%s'", flask.request.path)
     css_path = Path(__file__).parent.resolve() / "templates/index.css"
-    return render_index(css_path)
+    return render_index(css_path, mutable_globals)
 
 
 async def start():

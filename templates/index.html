@@ -24,6 +24,39 @@
         <button id="switch-button">Turn On</button>
         <button id="send-button">Send</button>
 
+        <div class="config-group">
+            <h2>Configuration</h2>
+            <label class="config-toggle" for="visitor-present">
+                <input type="checkbox" id="visitor-present" name="visitor_present"
+                    {% if mutable_globals and mutable_globals.visitor_present %}checked{% endif %}>
+                Visitor present
+            </label>
+            <label class="config-toggle" for="use-bulb">
+                <input type="checkbox" id="use-bulb" name="use_bulb"
+                    {% if mutable_globals and mutable_globals.use_bulb %}checked{% endif %}>
+                Use bulb
+            </label>
+            <label class="config-toggle" for="use-wled">
+                <input type="checkbox" id="use-wled" name="use_wled"
+                    {% if mutable_globals and mutable_globals.use_wled %}checked{% endif %}>
+                Use WLED
+            </label>
+            <label class="config-toggle" for="auto-colourtemp">
+                <input type="checkbox" id="auto-colourtemp" name="auto_colourtemp"
+                    {% if mutable_globals and mutable_globals.auto_colourtemp %}checked{% endif %}>
+                Automatic colour temperature
+            </label>
+            <label class="config-toggle" for="zenith-not-time">
+                <input type="checkbox" id="zenith-not-time" name="zenith_not_time"
+                    {% if mutable_globals and mutable_globals.zenith_not_time %}checked{% endif %}>
+                Use zenith instead of time
+            </label>
+            <label for="last-sleep">Last sleep</label>
+            <input type="datetime-local" id="last-sleep" name="last_sleep"
+                value="{% if mutable_globals and mutable_globals.last_sleep %}{{ mutable_globals.last_sleep[:16] }}{% endif %}">
+            <button id="config-button" type="button">Save configuration</button>
+        </div>
+
         <div class="preset-grid" id="preset-grid"></div>
 
         <p id="response-text"></p>
@@ -71,6 +104,16 @@
         const switch_button = document.getElementById('switch-button');
         const response_text = document.getElementById('response-text');
         const preset_grid = document.getElementById('preset-grid');
+        const config_button = document.getElementById('config-button');
+
+        const boolean_config_inputs = [
+            document.getElementById('visitor-present'),
+            document.getElementById('use-bulb'),
+            document.getElementById('use-wled'),
+            document.getElementById('auto-colourtemp'),
+            document.getElementById('zenith-not-time')
+        ];
+        const last_sleep_input = document.getElementById('last-sleep');
 
         function update_toggle_label() {
             switch_button.innerText = is_on ? 'Turn Off' : 'Turn On';
@@ -83,6 +126,27 @@
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload)
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                response_text.innerText = `Error: ${error}`;
+            });
+        }
+
+        function post_config(payload) {
+            console.info(`Sending config: ${JSON.stringify(payload)}`);
+
+            return fetch('/config', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            })
+            .then(async response => {
+                const text = await response.text();
+                response_text.innerText = text;
+                if (!response.ok) {
+                    console.error(`Config error (${response.status}): ${text}`);
+                }
             })
             .catch(error => {
                 console.error('Error:', error);
@@ -142,6 +206,17 @@
                         update_toggle_label();
                     }
                 });
+        });
+
+        config_button.addEventListener('click', function() {
+            const payload = {};
+            for (const input of boolean_config_inputs) {
+                payload[input.name] = input.checked;
+            }
+            if (last_sleep_input.value) {
+                payload.last_sleep = last_sleep_input.value;
+            }
+            post_config(payload);
         });
     </script>
 </body>

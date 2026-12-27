@@ -169,8 +169,13 @@ class Sun:
     def __repr__(self):
         return f"Sun({self.location}): {self.sun}"
 
-def render_index(css_path: Path) -> str:
-    return flask.render_template('index.html', title="Home Page", css=css_path.read_text())
+def render_index(css_path: Path, mutable_globals: MutableGlobalsWrapper | None = None) -> str:
+    return flask.render_template(
+        'index.html',
+        title="Home Page",
+        css=css_path.read_text(),
+        mutable_globals=mutable_globals.data if mutable_globals else None,
+    )
 
 
 if __name__ == "__main__":

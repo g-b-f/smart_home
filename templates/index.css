@@ -39,6 +39,30 @@ input {
     align-items: center;
 }
 
+.config-group {
+    width: clamp(200px, 90%, 800px);
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+    margin-top: 24px;
+}
+
+.config-group h2 {
+    text-align: center;
+    margin-bottom: 4px;
+}
+
+.config-group input {
+    width: auto;
+}
+
+.config-toggle {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 10px;
+}
+
 label {
     display: flex;
     justify-content: center;
